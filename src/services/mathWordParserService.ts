@@ -691,7 +691,7 @@ function ommlNodeToLatex(node: Element): string {
       const e = eNode ? ommlNodeToLatex(eNode) : '';
       if (chr === '→' || chr === '⃗') return `\\vec{${e}}`;
       if (chr === '¯' || chr === '—') return `\\overline{${e}}`;
-      if (chr === '^' || chr === '̂') return `\\hat{${e}}`;
+      if (chr === '^' || chr === '̂') return `\\widehat{${e}}`;
       return `\\vec{${e}}`;
     }
     case 'func': {
