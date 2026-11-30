@@ -1921,11 +1921,7 @@ export default function LayGocToanPage({ isPublic = false }: { isPublic?: boolea
                                   {letter}
                                 </span>
                                 <div className="flex-1 text-sm sm:text-base font-bold leading-relaxed">
-                                  {opt.includes('$') || opt.includes('\\') ? (
-                                    <MathText html={opt.startsWith('$') ? opt : `$${opt}$`} />
-                                  ) : (
-                                    opt
-                                  )}
+                                  <MathText html={opt} />
                                 </div>
                                 {isSelected && !isExamSubmitted && (
                                   <CheckCircle2 className={`w-5 h-5 shrink-0 ${currentSubject === 'hoa' ? 'text-teal-600' : 'text-red-600'}`} />
@@ -2535,11 +2531,7 @@ export default function LayGocToanPage({ isPublic = false }: { isPublic?: boolea
                               : 'bg-slate-50 border-slate-200 hover:bg-slate-100 text-slate-700'
                           }`}
                         >
-                          {opt.includes('$') || opt.includes('\\') ? (
-                            <MathText html={opt.startsWith('$') ? opt : `$${opt}$`} />
-                          ) : (
-                            opt
-                          )}
+                          <MathText html={opt} />
                         </button>
                       ))}
                     </div>
