@@ -77,6 +77,10 @@ function normalizeMathAndExponents(rawText: string): string {
   str = str.replace(/·/g, ' . ');
   str = str.replace(/\\cdot/g, ' . ');
 
+  // 4. Chuẩn hóa ký hiệu song song chuẩn SGK Việt Nam: //
+  str = str.replace(/\\parallel\b/g, ' // ');
+  str = str.replace(/∥/g, ' // ');
+
   return str;
 }
 
