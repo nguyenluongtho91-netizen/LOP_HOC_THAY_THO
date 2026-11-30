@@ -159,8 +159,8 @@ export default function LessonExamRoom({ examId, studentName, onSubmitted, onExi
         </div>
       </div>
 
-      {/* ── DANH SÁCH CÂU HỎI (CUỘN RIÊNG, KHÔNG BỊ CHE KHUẤT) ── */}
-      <div className="flex-1 overflow-y-auto p-3 sm:p-5 max-w-4xl mx-auto w-full space-y-3.5 sm:space-y-5 custom-scrollbar pb-24">
+      {/* ── DANH SÁCH CÂU HỎI (CUỘN RIÊNG, KHÔNG BỊ CHE KHUẤT, RỘNG HẾT MÀN HÌNH) ── */}
+      <div className="flex-1 overflow-y-auto p-2.5 sm:p-5 max-w-7xl mx-auto w-full space-y-3.5 sm:space-y-5 custom-scrollbar pb-24">
         {exam.questions.map((q: any, i: number) => {
           const displayNum = (q.number % 100) || (i + 1);
           const uAns = answers[q.number];

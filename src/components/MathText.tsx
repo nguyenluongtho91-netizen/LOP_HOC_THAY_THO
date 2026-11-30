@@ -24,11 +24,31 @@ interface MathTextProps {
 }
 
 /**
- * Hàm chuẩn hóa số mũ toán học thông minh
+ * Hàm chuẩn hóa số mũ toán học và ký hiệu góc thông minh
  */
 function normalizeMathAndExponents(rawText: string): string {
   if (!rawText) return '';
   let str = rawText.replace(/&lt;br\s*\/?&gt;/gi, '<br/>');
+
+  // 0. Chuẩn hóa góc mũ hẹp sang \widehat góc chuẩn (tránh hiển thị xấu hoặc nhầm thành ký tự tiếng Việt)
+  str = str.replace(/\\hat\{/g, '\\widehat{');
+
+  // Chuẩn hóa góc gõ nhầm Telex / Unicode (Â = Ê, Â = 70°, B^ = C^)
+  const angleLetterMap: Record<string, string> = { 'Â': 'A', 'Ê': 'E', 'Ô': 'O' };
+  str = str.replace(/(^|[^a-zA-Z0-9_\\])([ÂÊÔ]|[A-Z]\^)(\s*=\s*)([ÂÊÔ]|[A-Z]\^|[0-9]+[^\s,;]*)/g, (m, p1, a1, eq, a2) => {
+    const leftLetter = angleLetterMap[a1] || a1.replace('^', '');
+    const left = `\\widehat{${leftLetter}}`;
+    let right = a2;
+    if (angleLetterMap[a2]) right = `\\widehat{${angleLetterMap[a2]}}`;
+    else if (a2.endsWith('^')) right = `\\widehat{${a2.replace('^', '')}}`;
+    return `${p1}$${left}${eq}${right}$`;
+  });
+
+  // Chuẩn hóa cụm "góc Â", "góc Ê", "góc B^"
+  str = str.replace(/(^|\s)góc\s+([ÂÊÔ]|[A-Z]\^)(?=[\s\.,;\?!]|$)/g, (m, p1, a) => {
+    const letter = angleLetterMap[a] || a.replace('^', '');
+    return `${p1}góc $\\widehat{${letter}}$`;
+  });
 
   // Bản đồ ký tự số mũ unicode sang số/chữ tương ứng
   const supMap: Record<string, string> = {

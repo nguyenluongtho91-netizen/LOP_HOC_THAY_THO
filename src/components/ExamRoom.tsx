@@ -393,8 +393,41 @@ const ExamRoom: React.FC<ExamRoomProps> = ({ room, exam, student, existingSubmis
   const totalQuestions = safeExam?.questions?.length || 0;
   const progress = totalQuestions > 0 ? (answeredCount / totalQuestions) * 100 : 0;
 
+  // Danh sách toàn bộ câu hỏi phục vụ bảng nhảy nhanh (Question Palette)
+  const allQuestionItems = useMemo(() => {
+    if (!safeExam?.questions) return [];
+    return safeExam.questions.map((q, idx) => {
+      const qNum = q.number !== undefined ? q.number : (idx + 1);
+      const ans = userAnswers[qNum];
+      const qType = q.type || 'multiple_choice';
+      const isAnswered = qType === 'true_false' 
+        ? isTFFullyAnswered(ans, q.options || []) 
+        : qType === 'writing' 
+          ? hasEssayAnswer(ans) 
+          : !!ans;
+      return { qNum, isAnswered };
+    });
+  }, [safeExam, userAnswers]);
+
+  const [showPalette, setShowPalette] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const toggleFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen?.();
+        setIsFullscreen(true);
+      } else {
+        await document.exitFullscreen?.();
+        setIsFullscreen(false);
+      }
+    } catch (e) {
+      console.warn(e);
+    }
+  };
+
   return (
-    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' }}>
+    <div className="min-h-screen bg-slate-100 selection:bg-teal-200">
 
       {isKicked && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
@@ -408,47 +441,146 @@ const ExamRoom: React.FC<ExamRoomProps> = ({ room, exam, student, existingSubmis
         </div>
       )}
 
-      {/* ─── Sticky Header ─── */}
-      <div className="sticky top-0 z-50 shadow-xl" style={{ background: 'linear-gradient(135deg, #0f766e 0%, #14b8a6 100%)' }}>
-        <div className="max-w-4xl mx-auto px-4 py-3">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-lg font-bold text-white">
-                {(student?.name || 'HS').charAt(0).toUpperCase()}
-              </div>
-              <div>
-                <p className="font-bold text-white leading-tight">{student?.name || 'Học sinh'}</p>
-                <p className="text-xs text-teal-100">Mã: <span className="font-mono font-semibold">{room.code}</span></p>
-              </div>
+      {/* ─── Sticky Header (Siêu gọn, tối ưu 100% diện tích cho Điện thoại & Máy tính) ─── */}
+      <div className="sticky top-0 z-40 bg-teal-800/95 backdrop-blur-md text-white shadow-md border-b border-teal-700/60">
+        <div className="w-full max-w-7xl mx-auto px-2.5 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-2">
+          {/* Cột trái: Thí sinh & Phòng */}
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-teal-600 border border-teal-400/40 flex items-center justify-center font-black text-xs sm:text-sm text-white shrink-0 shadow-xs">
+              {(student?.name || 'HS').charAt(0).toUpperCase()}
             </div>
-            <div className={`px-4 py-2 rounded-xl text-center min-w-[100px] ${timeLeft < 60 ? 'bg-red-500 animate-pulse' : 'bg-white/15'}`}>
-              <div className="text-[10px] text-teal-100 leading-none mb-0.5">⏱ Còn lại</div>
-              <div className="text-2xl font-mono font-bold text-white leading-tight">{formatTimeHuman(timeLeft).line1}</div>
+            <div className="min-w-0">
+              <p className="font-bold text-xs sm:text-sm text-white truncate max-w-[100px] sm:max-w-[180px] leading-tight">
+                {student?.name || 'Học sinh'}
+              </p>
+              <p className="text-[10px] sm:text-xs text-teal-200 truncate">
+                Mã: <span className="font-mono font-bold text-white">{room.code}</span>
+              </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="flex-1">
-              <div className="flex justify-between text-xs text-teal-100 mb-1">
-                <span className="font-medium">✍️ {answeredCount}/{totalQuestions} câu</span>
-                <span className="font-bold text-white">{Math.round(progress)}%</span>
-              </div>
-              <div className="h-2.5 bg-white/20 rounded-full overflow-hidden">
-                <div className="h-full rounded-full transition-all duration-500 bg-gradient-to-r from-amber-400 to-orange-500" style={{ width: `${progress}%` }} />
-              </div>
+          {/* Cột giữa: Bảng câu hỏi & Phóng to */}
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => setShowPalette(true)}
+              className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-teal-700/80 hover:bg-teal-600 border border-teal-500/40 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition active:scale-95 shadow-xs cursor-pointer"
+              title="Bấm để mở danh sách câu hỏi và nhảy nhanh"
+            >
+              <List className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-teal-200" />
+              <span>{answeredCount}/{totalQuestions} câu</span>
+              <span className="hidden md:inline-block text-[11px] text-teal-300 font-normal">({Math.round(progress)}%)</span>
+            </button>
+
+            {/* Nút Phóng to toàn màn hình */}
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              className="px-2.5 py-1.5 rounded-xl bg-teal-700/60 hover:bg-teal-600 border border-teal-500/30 text-xs font-semibold hidden lg:flex items-center gap-1 transition cursor-pointer"
+              title={isFullscreen ? "Thu nhỏ màn hình" : "Phóng to toàn màn hình"}
+            >
+              <span>{isFullscreen ? '⤓ Thu nhỏ' : '⤢ Toàn màn hình'}</span>
+            </button>
+          </div>
+
+          {/* Cột phải: Đồng hồ đếm ngược & Nút nộp bài */}
+          <div className="flex items-center gap-2 shrink-0">
+            <div className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl text-center font-mono font-black text-xs sm:text-sm md:text-base border transition-all ${
+              timeLeft < 300 ? 'bg-red-500 text-white border-red-400 animate-pulse' : 'bg-teal-900/80 text-teal-100 border-teal-600/50'
+            }`}>
+              ⏱ {formatTimeHuman(timeLeft).line1}
             </div>
+
             <button
               onClick={() => { if (!isSubmitting) setShowConfirmSubmit(true); }}
               disabled={isSubmitting || !submissionId}
-              className={`flex items-center gap-2 px-5 py-2 rounded-full font-bold text-sm text-white shadow-lg transition-all ${isSubmitting ? 'bg-gray-400 cursor-not-allowed' : 'bg-gradient-to-r from-amber-400 to-orange-500 hover:scale-105'}`}
+              className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-black text-xs sm:text-sm text-white shadow-md transition active:scale-95 flex items-center gap-1.5 cursor-pointer ${
+                isSubmitting ? 'bg-gray-400 cursor-not-allowed' : 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600'
+              }`}
             >
-              {isSubmitting
-                ? <><span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin inline-block" />Đang nộp...</>
-                : <>📤 Nộp bài</>}
+              {isSubmitting ? (
+                <>
+                  <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin inline-block" />
+                  <span className="hidden sm:inline">Đang nộp...</span>
+                </>
+              ) : (
+                <>
+                  <span>📤</span>
+                  <span>Nộp bài</span>
+                </>
+              )}
             </button>
           </div>
         </div>
       </div>
+
+      {/* ─── POPUP BẢNG CÂU HỎI (NHẢY NHANH TỚI CÂU BẤT KỲ) ─── */}
+      {showPalette && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
+          <div className="bg-white rounded-3xl shadow-2xl border border-gray-200 max-w-xl w-full p-4 sm:p-6 animate-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between border-b pb-3 mb-4">
+              <div>
+                <h3 className="text-base sm:text-lg font-black text-gray-800 flex items-center gap-2">
+                  <span>📋 Bảng câu hỏi</span>
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 font-bold">
+                    Đã làm {answeredCount}/{totalQuestions} câu
+                  </span>
+                </h3>
+                <p className="text-xs text-gray-500 mt-0.5">Bấm vào số câu để cuộn nhanh đến câu hỏi đó</p>
+              </div>
+              <button
+                onClick={() => setShowPalette(false)}
+                className="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center font-bold transition cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-8 gap-2 max-h-[60vh] overflow-y-auto p-1">
+              {allQuestionItems.map(({ qNum, isAnswered }) => (
+                <button
+                  key={qNum}
+                  type="button"
+                  onClick={() => {
+                    setShowPalette(false);
+                    const el = document.getElementById(`exam_q_${qNum}`);
+                    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }}
+                  className={`h-11 rounded-xl text-xs sm:text-sm font-black transition-all flex flex-col items-center justify-center border-2 cursor-pointer ${
+                    isAnswered
+                      ? 'bg-teal-500 text-white border-teal-600 shadow-xs'
+                      : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'
+                  }`}
+                >
+                  <span>Câu {qNum}</span>
+                  <span className="text-[10px] font-normal leading-none opacity-80">
+                    {isAnswered ? '✓ Xong' : 'Chưa'}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-4 pt-3 border-t flex justify-end">
+              <button
+                onClick={() => setShowPalette(false)}
+                className="px-5 py-2.5 rounded-xl bg-teal-600 text-white font-bold text-xs sm:text-sm hover:bg-teal-700 transition cursor-pointer"
+              >
+                Đóng bảng
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Floating Quick Jump button for Mobile */}
+      <button
+        type="button"
+        onClick={() => setShowPalette(true)}
+        className="fixed bottom-5 right-5 z-40 sm:hidden flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-teal-600 hover:bg-teal-700 active:scale-95 text-white font-black text-xs shadow-xl border-2 border-white/60 cursor-pointer"
+      >
+        <List className="w-4 h-4" />
+        <span>{answeredCount}/{totalQuestions} câu</span>
+      </button>
 
       {/* 🚨 Popup Cảnh báo chuyển tab kèm còi báo động (Lần 1, 2, 3) */}
       {showTabWarning && !violationNotice?.isOpen && (
@@ -553,25 +685,25 @@ const ExamRoom: React.FC<ExamRoomProps> = ({ room, exam, student, existingSubmis
         </div>
       )}
 
-      {/* ─── Main Content ─── */}
-      <div className="max-w-4xl mx-auto px-4 py-6">
-        <div className="bg-white rounded-2xl shadow-2xl overflow-hidden mb-6">
-          <div className="px-6 py-5 text-center bg-gradient-to-r from-teal-500 to-teal-700">
-            <h1 className="text-xl font-bold text-white">{exam?.title || 'Đề thi'}</h1>
-            <div className="flex items-center justify-center gap-2 mt-2.5 flex-wrap">
+      {/* ─── Main Content (Rộng tràn màn hình trên cả Điện thoại & Máy tính) ─── */}
+      <div className="w-full max-w-7xl mx-auto px-2 sm:px-4 md:px-6 py-4 sm:py-6">
+        <div className="bg-white rounded-2xl sm:rounded-3xl shadow-md overflow-hidden mb-5 sm:mb-6 border border-teal-100">
+          <div className="px-4 sm:px-6 py-4 sm:py-5 text-center bg-gradient-to-r from-teal-600 to-teal-800">
+            <h1 className="text-lg sm:text-2xl font-black text-white">{exam?.title || 'Đề thi'}</h1>
+            <div className="flex items-center justify-center gap-2 mt-2 flex-wrap">
               {((room as any)?.settings?.shuffle || (room as any)?.examCode) && (
-                <span className="px-3.5 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-black tracking-widest border border-white/30 uppercase shadow-sm">
+                <span className="px-3 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-black tracking-widest border border-white/30 uppercase shadow-xs">
                   🏷️ MÃ ĐỀ: {(room as any)?.examCode || (room as any)?.settings?.examCode || '101'}
                 </span>
               )}
-              <span className="px-3.5 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-black border border-white/30 flex items-center gap-1.5 shadow-xs uppercase tracking-wide">
+              <span className="px-3 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-black border border-white/30 flex items-center gap-1.5 shadow-xs uppercase tracking-wide">
                 {getCategoryMeta(getExamCategory(room)).antiCheatNotice}
               </span>
             </div>
           </div>
         </div>
 
-        <div className="space-y-8">
+        <div className="space-y-6 sm:space-y-8">
           {groupedQuestions.map((group) => {
             // ✅ Phân tách màu nền rõ ràng cho từng phần (Title)
             const partColors = {
@@ -584,23 +716,24 @@ const ExamRoom: React.FC<ExamRoomProps> = ({ room, exam, student, existingSubmis
 
             return (
               <div key={group.part}>
-                <div className={`${bgClass} rounded-2xl p-4 mb-5 shadow-lg text-white border-b-4`}>
-                  <h2 className="font-black text-lg tracking-wide">{group.title}</h2>
-                  <p className="text-white/90 text-sm mt-1 font-medium">{group.desc}</p>
+                <div className={`${bgClass} rounded-2xl p-3.5 sm:p-4 mb-4 shadow-md text-white border-b-4`}>
+                  <h2 className="font-black text-base sm:text-lg tracking-wide">{group.title}</h2>
+                  <p className="text-white/90 text-xs sm:text-sm mt-0.5 font-medium">{group.desc}</p>
                 </div>
                 <div className="space-y-4">
                   {group.questions.map(({ q, displayNum }, qIdx) => {
                     const qNum = q.number !== undefined ? q.number : (displayNum || qIdx + 1);
                     return (
-                      <QuestionCard
-                        key={qNum || q.id || qIdx}
-                        question={q}
-                        displayNum={displayNum}
-                        userAnswer={userAnswers[qNum]}
-                        onChange={(ans) => handleAnswerChange(qNum, ans)}
-                        shuffleSeed={shuffleSeed + Number(qNum)}
-                        shuffleEnabled={shuffleEnabled}
-                      />
+                      <div key={qNum || q.id || qIdx} id={`exam_q_${qNum}`}>
+                        <QuestionCard
+                          question={q}
+                          displayNum={displayNum}
+                          userAnswer={userAnswers[qNum]}
+                          onChange={(ans) => handleAnswerChange(qNum, ans)}
+                          shuffleSeed={shuffleSeed + Number(qNum)}
+                          shuffleEnabled={shuffleEnabled}
+                        />
+                      </div>
                     );
                   })}
                 </div>
@@ -683,23 +816,23 @@ const QuestionCard: React.FC<any> = ({ question, displayNum, userAnswer, onChang
   }[qType as keyof typeof TypeBadge] || { icon: <List className="w-3.5 h-3.5" />, label: 'Trắc nghiệm', color: 'text-blue-700 bg-blue-100 border-blue-300' };
 
   return (
-    <div className={`bg-white rounded-2xl border-2 overflow-hidden shadow-sm ${isAnswered ? 'border-teal-400' : 'border-gray-200'}`}>
+    <div className={`bg-white rounded-2xl border-2 overflow-hidden shadow-xs transition-shadow hover:shadow-md ${isAnswered ? 'border-teal-400 ring-1 ring-teal-200' : 'border-gray-200'}`}>
       
-      {/* ✅ Bổ sung header mới: Chữ "Câu X" và Nhãn phân loại */}
-      <div className="flex items-center justify-between px-5 py-3 border-b border-gray-100 bg-slate-50">
-        <div className="flex items-center gap-3">
-          <div className={`px-4 py-1.5 rounded-lg font-black text-sm text-white shadow-sm ${isAnswered ? 'bg-teal-500' : 'bg-gray-500'}`}>
+      {/* Header câu hỏi */}
+      <div className="flex items-center justify-between px-3.5 sm:px-5 py-2.5 sm:py-3 border-b border-gray-100 bg-slate-50">
+        <div className="flex items-center gap-2.5">
+          <div className={`px-3 sm:px-4 py-1 rounded-lg font-black text-xs sm:text-sm text-white shadow-xs ${isAnswered ? 'bg-teal-500' : 'bg-gray-500'}`}>
             Câu {displayNum}
           </div>
           {TypeBadge && (
-            <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-bold ${TypeBadge.color}`}>
+            <div className={`flex items-center gap-1 px-2.5 py-0.5 rounded-md border text-[11px] sm:text-xs font-bold ${TypeBadge.color}`}>
               {TypeBadge.icon} {TypeBadge.label}
             </div>
           )}
         </div>
       </div>
 
-      <div className="px-5 py-4">
+      <div className="p-3.5 sm:p-5">
         {/* Nội dung câu hỏi & biểu thức toán */}
         {(() => {
           let cleanText = cleanQuestionText(question.text || question.question || '');
@@ -707,26 +840,28 @@ const QuestionCard: React.FC<any> = ({ question, displayNum, userAnswer, onChang
             cleanText = cleanText ? `${cleanText}\n\n$$${question.mathExpression}$$` : `$$${question.mathExpression}$$`;
           }
           return (
-            <MathText html={cleanText} className="text-gray-800 leading-relaxed text-[15px] mb-3" block />
+            <MathText html={cleanText} className="text-gray-900 leading-relaxed text-sm sm:text-base mb-3 font-normal" block />
           );
         })()}
         
         {imageUrls.map((url: string, idx: number) => (
-          <img key={idx} src={url} alt={`Hình ${idx + 1}`} className="max-w-full h-auto mt-3 mb-4 rounded-lg border border-gray-200 mx-auto max-h-[300px]" />
+          <img key={idx} src={url} alt={`Hình ${idx + 1}`} className="max-w-full h-auto mt-2 mb-4 rounded-xl border border-gray-200 mx-auto max-h-[340px] shadow-xs" />
         ))}
 
-        <div className="pt-2">
+        <div className="pt-1">
           {qType === 'multiple_choice' && (
-            <div className="space-y-2.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-2.5">
               {shuffledOptions.map((opt: any, idx: number) => {
                 const optLetter = (opt.letter || opt.id || String.fromCharCode(65 + idx)).toUpperCase();
                 const displayLetter = String.fromCharCode(65 + idx);
                 const selected = userAnswer?.toUpperCase() === optLetter;
                 return (
-                  <label key={optLetter || idx} className={`flex items-center gap-3 px-4 py-3 rounded-xl border-2 cursor-pointer ${selected ? 'border-amber-400 bg-amber-50' : 'border-gray-200 bg-gray-50'}`}>
+                  <label key={optLetter || idx} className={`flex items-start gap-2.5 sm:gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all ${selected ? 'border-amber-400 bg-amber-50/80 shadow-xs ring-1 ring-amber-400' : 'border-gray-200 bg-white hover:border-teal-300 hover:bg-slate-50/50'}`}>
                     <input type="radio" value={optLetter} checked={selected} onChange={(e) => onChange(e.target.value)} className="hidden" />
-                    <span className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm text-white ${selected ? 'bg-amber-400' : 'bg-teal-500'}`}>{displayLetter}</span>
-                    <MathText html={opt.text || ''} className="flex-1 text-gray-700 text-sm" />
+                    <span className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-black text-xs sm:text-sm text-white shrink-0 mt-0.5 shadow-xs transition-colors ${selected ? 'bg-amber-500' : 'bg-teal-500'}`}>{displayLetter}</span>
+                    <div className="flex-1 min-w-0 overflow-x-auto text-gray-800 text-xs sm:text-sm md:text-base leading-snug pt-0.5">
+                      <MathText html={opt.text || ''} />
+                    </div>
                   </label>
                 );
               })}
@@ -734,7 +869,9 @@ const QuestionCard: React.FC<any> = ({ question, displayNum, userAnswer, onChang
           )}
           {qType === 'true_false' && <TrueFalseGrid options={shuffledOptions} userAnswer={userAnswer} onChange={onChange} />}
           {qType === 'short_answer' && (
-            <input type="text" value={userAnswer || ''} onChange={(e) => onChange(e.target.value)} placeholder="Nhập đáp án số..." className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-teal-400 outline-none font-bold text-gray-700" />
+            <div className="max-w-md">
+              <input type="text" value={userAnswer || ''} onChange={(e) => onChange(e.target.value)} placeholder="Nhập đáp án số..." className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none font-bold text-gray-800 text-sm sm:text-base transition" />
+            </div>
           )}
           {qType === 'writing' && <EssayQuestionInput value={userAnswer} onChange={onChange} maxImages={3} />}
         </div>
@@ -754,45 +891,55 @@ const TrueFalseGrid: React.FC<any> = ({ options, userAnswer, onChange }) => {
   };
 
   return (
-    <div className="rounded-xl border-2 border-teal-600 overflow-hidden shadow-sm mt-3">
+    <div className="rounded-2xl border-2 border-teal-600 overflow-hidden shadow-xs mt-3 bg-white">
       {/* HEADER BẢNG MÀU TEAL */}
-      <div className="grid grid-cols-[1fr_70px_70px] sm:grid-cols-[1fr_90px_90px] bg-teal-600 text-xs font-black text-white uppercase divide-x-2 divide-teal-500 border-b-2 border-teal-600">
-        <div className="px-4 py-3 flex items-center">Mệnh đề</div>
-        <div className="py-3 flex items-center justify-center gap-1"><CheckIcon className="w-4 h-4"/> Đúng</div>
-        <div className="py-3 flex items-center justify-center gap-1"><XIcon className="w-4 h-4"/> Sai</div>
+      <div className="grid grid-cols-[1fr_64px_64px] sm:grid-cols-[1fr_80px_80px] bg-teal-600 text-xs sm:text-sm font-black text-white uppercase divide-x-2 divide-teal-500 border-b-2 border-teal-600">
+        <div className="px-3 sm:px-4 py-2.5 sm:py-3 flex items-center">Mệnh đề câu hỏi</div>
+        <div className="py-2.5 sm:py-3 flex items-center justify-center gap-1"><CheckIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4"/> Đúng</div>
+        <div className="py-2.5 sm:py-3 flex items-center justify-center gap-1"><XIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4"/> Sai</div>
       </div>
       
       {/* CÁC DÒNG MỆNH ĐỀ */}
-      <div className="divide-y-2 divide-teal-100">
+      <div className="divide-y divide-gray-200">
         {options.map((opt: any, idx: number) => {
           const letter = (opt.letter || opt.id || String.fromCharCode(97 + idx)).toLowerCase();
           const displayLetter = String.fromCharCode(97 + idx); // a, b, c, d
           const cVal = tfMap[letter];
           
           return (
-            <div key={letter || idx} className="grid grid-cols-[1fr_70px_70px] sm:grid-cols-[1fr_90px_90px] bg-white divide-x-2 divide-teal-100 hover:bg-teal-50/30 transition-colors">
+            <div key={letter || idx} className="grid grid-cols-[1fr_64px_64px] sm:grid-cols-[1fr_80px_80px] bg-white divide-x divide-gray-200 hover:bg-teal-50/20 transition-colors">
               
-              <div className="px-4 py-4 flex gap-3 items-start">
-                <span className="w-7 h-7 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center text-[13px] font-black shrink-0 shadow-sm border border-teal-100">
+              <div className="px-3 sm:px-4 py-3 sm:py-3.5 flex gap-2.5 sm:gap-3 items-start min-w-0">
+                <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center text-xs sm:text-[13px] font-black shrink-0 shadow-xs border border-teal-200 mt-0.5">
                   {displayLetter}
                 </span>
-                <MathText html={opt.text || ''} className="flex-1 text-[15px] pt-0.5 text-gray-800" />
+                <div className="flex-1 min-w-0 overflow-x-auto text-xs sm:text-sm md:text-base pt-0.5 text-gray-800 leading-relaxed">
+                  <MathText html={opt.text || ''} />
+                </div>
               </div>
 
-              {/* NÚT ĐÚNG: Nút nhỏ, tinh tế */}
+              {/* NÚT ĐÚNG */}
               <button 
+                type="button"
                 onClick={() => handleSelect(letter, 'T')} 
-                className={`flex items-center justify-center transition-all outline-none hover:bg-emerald-50 ${cVal === 'T' ? 'bg-emerald-500 text-white shadow-inner' : 'text-gray-300'}`}
+                className={`flex items-center justify-center transition-all outline-none cursor-pointer min-h-[48px] ${
+                  cVal === 'T' ? 'bg-emerald-500 text-white font-black shadow-inner' : 'hover:bg-emerald-50 text-gray-300'
+                }`}
+                title={`Chọn ${displayLetter}) Đúng`}
               >
-                {cVal === 'T' ? <CheckIcon className="w-6 h-6 stroke-[3]" /> : ''}
+                {cVal === 'T' ? <CheckIcon className="w-5 h-5 sm:w-6 sm:h-6 stroke-[3]" /> : <span className="text-xs font-semibold text-gray-300">Đ</span>}
               </button>
 
-              {/* NÚT SAI: Nút nhỏ, tinh tế */}
+              {/* NÚT SAI */}
               <button 
+                type="button"
                 onClick={() => handleSelect(letter, 'F')} 
-                className={`flex items-center justify-center transition-all outline-none hover:bg-red-50 ${cVal === 'F' ? 'bg-red-500 text-white shadow-inner' : 'text-gray-300'}`}
+                className={`flex items-center justify-center transition-all outline-none cursor-pointer min-h-[48px] ${
+                  cVal === 'F' ? 'bg-rose-500 text-white font-black shadow-inner' : 'hover:bg-rose-50 text-gray-300'
+                }`}
+                title={`Chọn ${displayLetter}) Sai`}
               >
-                {cVal === 'F' ? <XIcon className="w-6 h-6 stroke-[3]" /> : ''}
+                {cVal === 'F' ? <XIcon className="w-5 h-5 sm:w-6 sm:h-6 stroke-[3]" /> : <span className="text-xs font-semibold text-gray-300">S</span>}
               </button>
             </div>
           );

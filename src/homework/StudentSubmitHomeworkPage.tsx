@@ -564,7 +564,7 @@ export default function StudentSubmitHomeworkPage() {
           TOP HEADER THANH ĐIỀU HƯỚNG AZOTA
          ══════════════════════════════════════════════════════════════════ */}
       <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
-        <div className="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20 font-black text-sm">
               T
@@ -598,7 +598,7 @@ export default function StudentSubmitHomeworkPage() {
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
+      <main className="max-w-6xl mx-auto px-2.5 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
         {/* THÔNG TIN BÀI TẬP */}
         <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-3 relative overflow-hidden">
           <div className="absolute -right-8 -top-8 w-32 h-32 bg-blue-50 rounded-full blur-2xl pointer-events-none" />
