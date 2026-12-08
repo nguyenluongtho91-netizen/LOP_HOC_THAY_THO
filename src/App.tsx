@@ -66,6 +66,8 @@ const ZaloCenter = lazy(() => import('@/pages/ZaloCenter'))
 const PublicInvoicePage = lazy(() => import('@/pages/PublicInvoicePage'))
 const PublicPaymentPage = lazy(() => import('@/pages/PublicPaymentPage'))
 const DebtPlannerPage = lazy(() => import('@/pages/DebtPlannerPage'))
+const PublicAvailabilityPage = lazy(() => import('@/pages/PublicAvailabilityPage'))
+const StudentAvailabilityMgmt = lazy(() => import('@/pages/StudentAvailabilityMgmt'))
 
 // --- PHỤ TRỢ: LOADER ---
 function Spinner() {
@@ -271,6 +273,10 @@ export default function App() {
         {/* CỔNG CHUYỂN KHOẢN HỌC PHÍ 1-CHẠM DÀNH CHO PHỤ HUYNH */}
         <Route path="/pay"          element={<PublicPaymentPage />} />
         <Route path="/chuyen-khoan" element={<PublicPaymentPage />} />
+        {/* CỔNG ĐĂNG KÝ LỊCH RẢNH HỌC SINH */}
+        <Route path="/lich-ranh"            element={<PublicAvailabilityPage />} />
+        <Route path="/bao-lich-ranh"        element={<PublicAvailabilityPage />} />
+        <Route path="/student-availability" element={<PublicAvailabilityPage />} />
         {/* CỔNG NỘP BÀI TẬP VỀ NHÀ DÀNH CHO HỌC SINH (CHUẨN AZOTA) */}
         <Route path="/nop-bai/:assignmentId" element={<StudentSubmitHomeworkPage />} />
         <Route path="/nop-bai"               element={<StudentSubmitHomeworkPage />} />
@@ -300,6 +306,8 @@ export default function App() {
           <Route path="classes"    element={<Classes />} />
           <Route path="students"   element={<Students />} />
           <Route path="attendance" element={<Attendance />} />
+          <Route path="lich-ranh-hoc-sinh" element={<StudentAvailabilityMgmt />} />
+          <Route path="availability"       element={<StudentAvailabilityMgmt />} />
 
           {/* --- Nhóm Quản lý Phân Khối THCS & THPT --- */}
           <Route path="thcs"            element={<ThcsManagementHub />} />

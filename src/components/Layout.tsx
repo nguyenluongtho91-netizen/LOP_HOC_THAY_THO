@@ -4,7 +4,7 @@ import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/store/authStore'
 import {
   Video, Atom, FlaskConical,
-  LayoutDashboard, Users, BookOpen, CalendarCheck, Banknote,
+  LayoutDashboard, Users, BookOpen, CalendarCheck, CalendarClock, Banknote,
   Mail, Settings, LogOut, FileText, MonitorPlay,
   GraduationCap, Sigma, FilePlus, Zap, FileType,
   ClipboardList, ClipboardCheck, MessageCircle, Calculator, PenTool, Target,
@@ -51,8 +51,9 @@ export default function Layout() {
       { path: '/dashboard',     icon: LayoutDashboard, label: 'Bảng điều khiển 4 Trụ Cột' },
       { path: '/students',      icon: Users,           label: 'Danh sách 152 học sinh' },
       { path: '/classes',       icon: BookOpen,        label: 'Quản lý 21 Lớp (K6-K12)' },
-      { path: '/attendance',    icon: CalendarCheck,   label: 'Điểm danh chuyên cần' },
-      { path: '/student-cards', icon: GraduationCap,   label: 'In thẻ QR & Nhãn vở' },
+      { path: '/attendance',         icon: CalendarCheck,   label: 'Điểm danh chuyên cần' },
+      { path: '/lich-ranh-hoc-sinh', icon: CalendarClock,   label: 'Lịch rảnh của học sinh' },
+      { path: '/student-cards',      icon: GraduationCap,   label: 'In thẻ QR & Nhãn vở' },
     ],
   }
 

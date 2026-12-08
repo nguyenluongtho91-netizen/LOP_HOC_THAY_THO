@@ -825,6 +825,31 @@ export default function Dashboard() {
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                     </div>
                   </div>
+
+                  {/* Mục 1.5 */}
+                  <div 
+                    onClick={() => navigate('/lich-ranh-hoc-sinh')}
+                    className="p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-emerald-400 hover:shadow-md cursor-pointer transition-all group flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-base">🕒</span>
+                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          Xếp lịch
+                        </span>
+                      </div>
+                      <div className="font-black text-xs text-slate-900 group-hover:text-emerald-600 transition-colors">
+                        Lịch Rảnh Của Học Sinh
+                      </div>
+                      <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                        Xem bảng tổng hợp thứ và giờ rảnh học sinh đã gửi để sắp ca học phù hợp.
+                      </p>
+                    </div>
+                    <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-emerald-600 font-bold">
+                      <span>🔗 Lấy link gửi Zalo</span>
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                    </div>
+                  </div>
                 </div>
               )}
             </div>

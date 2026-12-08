@@ -33,8 +33,10 @@ import {
   Calculator,
   Atom,
   Flame,
-  Compass
+  Compass,
+  CalendarClock
 } from 'lucide-react'
+import StudentAvailabilityForm from '@/components/StudentAvailabilityForm'
 import { supabase } from '@/lib/supabase'
 import { 
   isPracticeExam, 
@@ -99,6 +101,7 @@ export default function StudentPortal() {
 
   // 2. Các mục còn lại gom vào một cái: Học sinh nào cần thì bấm vào (mặc định thu gọn)
   const [isExtraOpen, setIsExtraOpen] = useState(false);
+  const [isAvailabilityOpen, setIsAvailabilityOpen] = useState(false);
 
   // Tab đang chọn bên trong Thư mục gom chung:
   const [extraTab, setExtraTab] = useState<"basic" | "advanced" | "mock" | "topic" | "material">("basic");
@@ -896,6 +899,16 @@ export default function StudentPortal() {
                 ) : (
                   <span>VÀO HỆ THỐNG</span>
                 )}
+              </button>
+
+              {/* LỐI VÀO BÁO LỊCH RẢNH NHANH KHÔNG CẦN ĐĂNG NHẬP */}
+              <button
+                type="button"
+                onClick={() => navigate('/lich-ranh')}
+                className="w-full py-2.5 px-4 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-extrabold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              >
+                <CalendarClock className="w-4 h-4 text-teal-600" />
+                <span>Báo Lịch Rảnh Cho Thầy Thọ (Không cần mật khẩu)</span>
               </button>
 
               {/* LỐI VÀO DÀNH CHO GIÁO VIÊN */}
@@ -1992,6 +2005,52 @@ export default function StudentPortal() {
           </div>
         </div>
         )}
+
+        {/* 📅 KHU VỰC ĐĂNG KÝ LỊCH RẢNH HỌC TẬP CHO THẦY THỌ */}
+        <section className="rounded-2xl sm:rounded-3xl border-2 border-teal-200 bg-white overflow-hidden shadow-sm transition-all">
+          <div
+            onClick={() => setIsAvailabilityOpen((prev) => !prev)}
+            className="p-4 sm:p-5 flex items-center justify-between gap-3 cursor-pointer select-none bg-gradient-to-r from-teal-50/80 via-white to-indigo-50/50 hover:from-teal-50 transition-colors"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-teal-600 to-indigo-600 text-white flex items-center justify-center shadow-md shrink-0">
+                <CalendarClock className="w-5 h-5 sm:w-6 sm:h-6" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="text-sm sm:text-base font-black text-slate-900 tracking-tight">
+                    Báo Lịch Rảnh Học Tập Cho Thầy Thọ
+                  </h3>
+                  <span className="text-[10px] sm:text-[11px] font-black px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 border border-teal-200">
+                    Xếp giờ học
+                  </span>
+                </div>
+                <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 truncate">
+                  Bấm vào đây để chọn các buổi và khung giờ em rảnh trong tuần cho thầy biết.
+                </p>
+              </div>
+            </div>
+
+            <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-black text-xs shrink-0 transition-all ${
+              isAvailabilityOpen
+                ? 'bg-teal-100 text-teal-900 border border-teal-300'
+                : 'bg-teal-600 hover:bg-teal-500 text-white'
+            }`}>
+              <span>{isAvailabilityOpen ? 'Thu gọn' : 'Chọn giờ rảnh'}</span>
+              <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${isAvailabilityOpen ? 'rotate-180' : ''}`} />
+            </div>
+          </div>
+
+          {isAvailabilityOpen && (
+            <div className="p-4 sm:p-6 border-t border-teal-100 bg-white">
+              <StudentAvailabilityForm
+                mode="portal"
+                student={student}
+                enrolledClasses={enrolledClasses}
+              />
+            </div>
+          )}
+        </section>
 
         {/* ═════════════════════════════════════════════════════════════════════ */}
         {/* ── PHẦN 1: BÀI TẬP VỀ NHÀ (CÓ GIÁM SÁT CHUYỂN TAB) ─────────────── */}

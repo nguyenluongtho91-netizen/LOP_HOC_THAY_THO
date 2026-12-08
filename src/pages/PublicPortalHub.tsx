@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   GraduationCap, BookOpen, Trophy, Sparkles, Clock, CheckCircle2,
   Atom, Zap, ArrowRight, Shield, ShieldCheck, Calculator, Play, Star,
-  Compass, Users, Check, Flame, ChevronRight, LogIn, ExternalLink
+  Compass, Users, Check, Flame, ChevronRight, LogIn, ExternalLink, CalendarClock
 } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import {
@@ -80,6 +80,14 @@ export default function PublicPortalHub() {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => navigate('/lich-ranh')}
+              className="w-full sm:w-auto px-6 py-3 sm:py-3.5 rounded-2xl bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/50 text-teal-200 font-extrabold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <CalendarClock className="w-4 h-4 text-teal-300 shrink-0" />
+              <span>Báo Lịch Rảnh Cho Thầy</span>
+            </button>
             <button
               type="button"
               onClick={() => navigate('/thpt')}
@@ -161,6 +169,14 @@ export default function PublicPortalHub() {
             >
               <Trophy className="w-4 h-4 text-amber-400 shrink-0" />
               <span>Phòng Thi Học Sinh (Theo Mã)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/lich-ranh')}
+              className="w-full sm:w-auto px-6 py-3 sm:py-3.5 rounded-2xl bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/50 text-teal-200 font-extrabold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <CalendarClock className="w-4 h-4 text-teal-300 shrink-0" />
+              <span>Báo Lịch Rảnh Cho Thầy</span>
             </button>
             <button
               type="button"
